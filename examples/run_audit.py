@@ -197,10 +197,11 @@ def _figure(counts, digits):
         )
     ax.set_xlim(0, max(rates) * 1.35 if max(rates) else 1)
     ax.text(
-        0.98, 0.04,
+        0.98, 0.95,
         "blue: assumes nothing beyond the reported numbers\n"
         "orange: assumes the raw data were whole numbers",
-        transform=ax.transAxes, ha="right", fontsize=8, color="#555",
+        transform=ax.transAxes, ha="right", va="top", fontsize=8,
+        color="#555",
     )
 
     ax = axes[1]

@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+title: "numcheck: arithmetic consistency checks for reported summary statistics"
+message: "If you use this, please cite it."
+type: software
+authors:
+  - family-names: Ahmed
+    given-names: Faheem
+repository-code: "https://github.com/Faheem107/numcheck"
+license: MIT
+version: 0.1.0
+date-released: 2026-12-31
+keywords:
+  - GRIM
+  - GRIMMER
+  - error detection
+  - meta-research
+  - summary statistics
