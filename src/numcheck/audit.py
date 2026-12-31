@@ -37,20 +37,38 @@ _PERCENT = re.compile(
 _PROPORTION = re.compile(r"\bproportion\b|\bfraction\b", re.I)
 
 
-def infer_bounds(unit: str) -> Optional[tuple]:
-    """Guess the limits of a measure from how its unit is written.
+def infer_bounds(unit: str, context: str = "") -> Optional[tuple]:
+    """Guess the limits of a measure from how it is described.
 
     Returns `(lower, upper)` or None. Only returns limits it is confident
     about, which in practice means percentages. Being wrong here would
     manufacture false failures out of nothing, so the rule is deliberately
-    narrow: a unit has to say percent, and must not also mention a change,
-    since a percentage change can exceed 100 and go negative.
+    narrow: the unit has to say percent, and nothing about the measure may
+    suggest a change, since a change in a percentage can go negative and
+    is not bounded by the percentage's own limits.
+
+    `context` is the title of the measure, and passing it is not optional
+    in practice. A unit of "Percentage of blood pumped from LV" is a plain
+    percentage; the same unit under a title beginning "Change from
+    Baseline in" is a difference that may be negative. The word that
+    settles it is in the title, so a rule that reads only the unit marks
+    every such measure as an error. That mistake accounted for most of
+    what this check first reported.
     """
     if not unit:
         return None
     text = unit.strip().lower()
-    if re.search(r"\bchange\b|\bdifference\b|\bincrease\b|\bdecrease\b|"
-                 r"\breduction\b|\bimprovement\b|\bpoint", text):
+    haystack = f"{text} {context.strip().lower()}"
+    if re.search(r"\bchange\b|\bchanges\b|\bdifference\b|\bincrease\b|"
+                 r"\bdecrease\b|\breduction\b|\breduced\b|\bimprovement\b|"
+                 r"\bdelta\b|\bshift\b|\bfrom baseline\b|\bversus\b|"
+                 r"\bminus\b|\brelative to\b|\bcompared (to|with)\b|"
+                 r"\bpoint", haystack):
+        return None
+    # A unit that multiplies a percentage by something else, such as an
+    # area under the curve in "percent x h", is no longer a percentage and
+    # is not bounded by 0 and 100.
+    if re.search(r"[x*]\s*(h|hr|hour|min|day)\b|\bauc\b", haystack):
         return None
     if _PERCENT.search(text):
         return (0.0, 100.0)
@@ -74,6 +92,9 @@ class Record:
     integer_data: bool = False
     items: int = 1
     key: str = ""
+    # The title of the measure. Used to tell a percentage apart from a
+    # change in a percentage, which the unit alone cannot do.
+    title: str = ""
     # An interval reported alongside the mean: a confidence interval, an
     # interquartile range or an observed minimum and maximum. Kept apart
     # from `lower` and `upper`, which are the limits of the measure itself.
@@ -148,7 +169,7 @@ def audit(records: Iterable[Record]) -> AuditReport:
 
         lower, upper = record.lower, record.upper
         if lower is None or upper is None:
-            inferred = infer_bounds(record.unit)
+            inferred = infer_bounds(record.unit, record.title)
             if inferred:
                 lower, upper = inferred
 

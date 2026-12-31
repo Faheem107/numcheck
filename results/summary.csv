@@ -1,0 +1,6 @@
+check,assumes,applied,failed,rate
+grim,the raw values were whole numbers,3922,1340,0.3417
+grimmer,the raw values were whole numbers,3716,1582,0.4257
+interval,nothing,1897,0,0.0000
+mean_bound,the measure is a percentage or proportion,623,26,0.0417
+sd_bound,the measure is a percentage or proportion,548,30,0.0547

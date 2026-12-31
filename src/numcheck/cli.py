@@ -95,6 +95,7 @@ def _records_from_csv(path: str, integer_units) -> list:
                     sd=_float(row.get("sd", "")),
                     sd_decimals=_int(row.get("sd_decimals", "")),
                     unit=unit,
+                    title=(row.get("title") or "").strip(),
                     interval_lower=_float(row.get("lower_limit", "")),
                     interval_upper=_float(row.get("upper_limit", "")),
                     integer_data=unit.lower() in integer_units,
