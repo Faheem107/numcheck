@@ -1,0 +1,6 @@
+ClinicalTrials.gov API v2, outcome measures of type MEAN
+retrieved: 2026-12-31
+studies scanned: 1500
+reported means: 31459
+filter: completed studies with results posted from 2015 onwards
+licence: public domain (US National Library of Medicine)
