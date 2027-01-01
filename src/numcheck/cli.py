@@ -13,6 +13,7 @@ from typing import Optional
 
 from .audit import Record, audit, infer_bounds, terminal_digits
 from .checks import decimal_places, grim, grimmer, max_sd, sd_bound
+from .sprite import sprite
 
 
 def _float(text: str) -> Optional[float]:
@@ -166,6 +167,32 @@ def cmd_digits(args) -> int:
     return 0
 
 
+def cmd_sprite(args) -> int:
+    decimals = (
+        args.decimals
+        if args.decimals is not None
+        else decimal_places(args.mean_text)
+    )
+    result = sprite(
+        float(args.mean_text),
+        args.sd,
+        args.n,
+        args.lo,
+        args.hi,
+        decimals=decimals,
+        n_samples=args.samples,
+        seed=args.seed,
+    )
+    print(result.summary())
+    if not result.any_found:
+        print(
+            "\nthis is a failed search, not a proof of impossibility: "
+            "the reconstruction is a hill climb"
+        )
+        return 1
+    return 0
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(
         prog="numcheck", description=__doc__,
@@ -197,6 +224,21 @@ def main(argv=None) -> int:
     table.add_argument("--out", help="write every result to this CSV")
     table.set_defaults(func=cmd_table)
 
+    spr = sub.add_parser(
+        "sprite", help="reconstruct samples matching a mean and SD"
+    )
+    spr.add_argument("--mean", dest="mean_text", required=True)
+    spr.add_argument("--sd", type=float, required=True)
+    spr.add_argument("--n", type=int, required=True)
+    spr.add_argument("--lo", type=int, required=True,
+                     help="smallest value the scale allows")
+    spr.add_argument("--hi", type=int, required=True,
+                     help="largest value the scale allows")
+    spr.add_argument("--decimals", type=int)
+    spr.add_argument("--samples", type=int, default=5)
+    spr.add_argument("--seed", type=int, default=0)
+    spr.set_defaults(func=cmd_sprite)
+
     digits = sub.add_parser("digits", help="terminal digit distribution")
     digits.add_argument("path")
     digits.add_argument("--column", default="mean")
@@ -204,6 +246,8 @@ def main(argv=None) -> int:
     digits.set_defaults(func=cmd_digits)
 
     args = parser.parse_args(argv)
+    if args.command == "sprite":
+        return args.func(args)
     if getattr(args, "sd_text", None) is not None:
         args.sd = float(args.sd_text)
     elif args.command == "one":

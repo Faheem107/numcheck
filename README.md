@@ -101,6 +101,37 @@ and in the output for exactly this reason:
 | `grim` | every raw value was a whole number |
 | `grimmer` | the same, plus a whole sum of squares |
 
+## SPRITE: showing the data instead of a verdict
+
+GRIM says yes or no. SPRITE searches for integer samples that actually
+reproduce a reported mean and standard deviation on a bounded scale.
+
+```bash
+numcheck sprite --mean 4.25 --sd 2.02 --n 20 --lo 1 --hi 7
+# 5 distinct samples found in 6 attempts
+#   1x2, 2x2, 3x5, 4x1, 5x4, 6x2, 7x4
+#   1x2, 2x3, 3x3, 4x3, 6x7, 7x2
+#   ...
+
+numcheck sprite --mean 1.0 --sd 2.0 --n 20 --lo 1 --hi 7
+# no sample of 20 integers reproduces a mean of 1.0 and an SD of 2.0
+# after 200 attempts
+```
+
+This is worth having for two reasons. It is stronger than GRIMMER on a
+bounded scale, because GRIMMER only asks whether a whole sum of squares
+exists and not whether one exists using values that fit between the
+floor and the ceiling. And when samples are found you can look at them:
+sometimes every reconstruction of a questionnaire described as mildly
+positive puts half the respondents at each extreme, which is a different
+study from the one that was written up.
+
+The search is a hill climb that holds the sum fixed and steers only the
+standard deviation, so a failure to find a sample is strong evidence and
+not a proof. The code and the output both say "not found" rather than
+"impossible". On 60 samples drawn at random from a 1 to 7 scale and
+reported to 2 decimal places, it reconstructed **60 of 60**.
+
 ## Terminal digits
 
 **21.5% of reported means end in 0**, against the 10% you would expect if

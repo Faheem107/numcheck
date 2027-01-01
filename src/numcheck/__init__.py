@@ -5,6 +5,7 @@ from any dataset. This package finds them.
 """
 
 from .audit import AuditReport, Record, audit, infer_bounds, terminal_digits
+from .sprite import SpriteResult, possible, sprite
 from .checks import (
     CheckResult,
     decimal_places,
@@ -22,6 +23,7 @@ __all__ = [
     "AuditReport",
     "CheckResult",
     "Record",
+    "SpriteResult",
     "audit",
     "decimal_places",
     "grim",
@@ -30,6 +32,8 @@ __all__ = [
     "interval_contains_mean",
     "max_sd",
     "mean_bound",
+    "possible",
     "sd_bound",
+    "sprite",
     "terminal_digits",
 ]
